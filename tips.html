@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Living Tips - EcoSphere</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .tips-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-lg);
+        }
+
+        .tips-filter {
+            display: flex;
+            justify-content: center;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-xl);
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: var(--spacing-md) var(--spacing-lg);
+            background: white;
+            color: var(--dark-green);
+            border: 2px solid var(--light-green);
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: var(--primary-green);
+            color: white;
+            border-color: var(--primary-green);
+            transform: translateY(-2px);
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: var(--spacing-xl);
+        }
+
+        .tip-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow-soft);
+            transition: var(--transition-smooth);
+            position: relative;
+            border: 1px solid rgba(16, 185, 129, 0.1);
+            cursor: pointer;
+        }
+
+        .tip-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .tip-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.1), transparent);
+            transition: var(--transition-smooth);
+        }
+
+        .tip-card:hover::before {
+            left: 100%;
+        }
+
+        .tip-header {
+            background: var(--gradient-primary);
+            color: white;
+            padding: var(--spacing-lg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tip-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        .tip-header-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .tip-icon {
+            font-size: 3rem;
+            margin-bottom: var(--spacing-md);
+            display: block;
+        }
+
+        .tip-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .tip-category {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            background: rgba(255,255,255,0.2);
+            padding: var(--spacing-xs) var(--spacing-md);
+            border-radius: 15px;
+            display: inline-block;
+        }
+
+        .tip-content {
+            padding: var(--spacing-lg);
+        }
+
+        .tip-description {
+            color: #6b7280;
+            line-height: 1.7;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .tip-steps {
+            list-style: none;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .tip-step {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+            padding: var(--spacing-md);
+            background: #f9fafb;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary-green);
+        }
+
+        .step-number {
+            width: 24px;
+            height: 24px;
+            background: var(--primary-green);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .step-text {
+            color: var(--dark-green);
+            font-weight: 500;
+        }
+
+        .tip-impact {
+            background: var(--light-green);
+            padding: var(--spacing-md);
+            border-radius: 12px;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .impact-title {
+            font-weight: 600;
+            color: var(--dark-green);
+            margin-bottom: var(--spacing-xs);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        .impact-text {
+            color: var(--dark-green);
+            font-size: 0.9rem;
+        }
+
+        .tip-actions {
+            display: flex;
+            gap: var(--spacing-md);
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .difficulty-badge {
+            padding: var(--spacing-xs) var(--spacing-md);
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .difficulty-easy {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .difficulty-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .difficulty-hard {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .tip-rating {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        .star {
+            color: #fbbf24;
+            font-size: 1.2rem;
+        }
+
+        .rating-text {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideInUp 0.3s ease;
+        }
+
+        .modal-header {
+            background: var(--gradient-primary);
+            color: white;
+            padding: var(--spacing-lg);
+            border-radius: 20px 20px 0 0;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: var(--spacing-md);
+            right: var(--spacing-md);
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-smooth);
+        }
+
+        .modal-close:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .modal-body {
+            padding: var(--spacing-lg);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translate(-50%, -30%); }
+            to { opacity: 1; transform: translate(-50%, -50%); }
+        }
+
+        @media (max-width: 768px) {
+            .tips-container {
+                padding: var(--spacing-md);
+            }
+            
+            .tips-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tips-filter {
+                gap: var(--spacing-sm);
+            }
+            
+            .filter-btn {
+                padding: var(--spacing-sm) var(--spacing-md);
+                font-size: 0.9rem;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: var(--spacing-md);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-globe-americas"></i>
+                <span>EcoSphere</span>
+            </div>
+            <div class="nav-menu" id="nav-menu">
+                <a href="index.html" class="nav-link">Beranda</a>
+                <a href="quiz.html" class="nav-link">Quiz Eco</a>
+                <a href="todo.html" class="nav-link">Eco To-Do</a>
+                <a href="chatbot.html" class="nav-link">AI Assistant</a>
+                <a href="tips.html" class="nav-link active">Living Tips</a>
+                <a href="kampanye.html" class="nav-link">Eco Mission</a>
+                <a href="jejak-karbon.html" class="nav-link">Carbon Tracker</a>
+            </div>
+            <div class="nav-toggle" id="nav-toggle">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <a href="index.html" class="back-button">
+                <i class="fas fa-arrow-left"></i>
+                Kembali ke Beranda
+            </a>
+            <h1 class="page-title">Living Tips</h1>
+            <p class="page-subtitle">Kumpulan tips praktis untuk hidup ramah lingkungan sehari-hari</p>
+        </div>
+    </section>
+
+    <!-- Tips Content -->
+    <section class="tips-section">
+        <div class="tips-container">
+            <!-- Filter Buttons -->
+            <div class="tips-filter">
+                <button class="filter-btn active" data-category="all">
+                    <i class="fas fa-globe"></i> Semua Tips
+                </button>
+                <button class="filter-btn" data-category="energi">
+                    <i class="fas fa-bolt"></i> Hemat Energi
+                </button>
+                <button class="filter-btn" data-category="air">
+                    <i class="fas fa-tint"></i> Hemat Air
+                </button>
+                <button class="filter-btn" data-category="sampah">
+                    <i class="fas fa-recycle"></i> Kelola Sampah
+                </button>
+                <button class="filter-btn" data-category="transportasi">
+                    <i class="fas fa-bicycle"></i> Transportasi
+                </button>
+                <button class="filter-btn" data-category="makanan">
+                    <i class="fas fa-leaf"></i> Makanan
+                </button>
+            </div>
+
+            <!-- Tips Grid -->
+            <div class="tips-grid" id="tips-grid">
+                <!-- Tips will be generated by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal -->
+    <div class="modal" id="tip-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button class="modal-close" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+                <div id="modal-header-content"></div>
+            </div>
+            <div class="modal-body" id="modal-body-content"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Tips Data
+        const tipsData = [
+            {
+                id: 1,
+                title: "Hemat Listrik dengan LED",
+                category: "energi",
+                icon: "💡",
+                difficulty: "easy",
+                rating: 4.8,
+                description: "Ganti semua lampu rumah dengan LED untuk menghemat energi hingga 80%",
+                steps: [
+                    "Identifikasi semua lampu di rumah yang masih menggunakan bohlam biasa",
+                    "Beli lampu LED dengan watt yang sesuai kebutuhan ruangan",
+                    "Ganti satu per satu dimulai dari ruangan yang paling sering digunakan",
+                    "Buang lampu lama ke tempat daur ulang yang tepat"
+                ],
+                impact: "Menghemat 80% konsumsi listrik dan mengurangi emisi CO2 hingga 1.2 ton per tahun"
+            },
+            {
+                id: 2,
+                title: "Tumbler untuk Hidup Sehat",
+                category: "air",
+                icon: "🥤",
+                difficulty: "easy",
+                rating: 4.9,
+                description: "Gunakan tumbler untuk mengurangi sampah plastik dan menghemat uang",
+                steps: [
+                    "Pilih tumbler berkualitas baik dengan kapasitas sesuai kebutuhan",
+                    "Bawa tumbler ke mana pun kamu pergi",
+                    "Isi ulang di dispenser atau keran air bersih",
+                    "Bersihkan tumbler secara rutin untuk menjaga kebersihan"
+                ],
+                impact: "Mengurangi 1000+ botol plastik per tahun dan menghemat Rp 500.000"
+            },
+            {
+                id: 3,
+                title: "Kompos dari Sampah Dapur",
+                category: "sampah",
+                icon: "🌱",
+                difficulty: "medium",
+                rating: 4.6,
+                description: "Ubah sampah organik dapur menjadi pupuk kompos yang berguna",
+                steps: [
+                    "Siapkan wadah khusus untuk sampah organik",
+                    "Kumpulkan sisa sayuran, kulit buah, dan ampas kopi",
+                    "Campurkan dengan tanah dan daun kering",
+                    "Aduk secara berkala dan tunggu 2-3 bulan hingga menjadi kompos"
+                ],
+                impact: "Mengurangi 40% sampah rumah tangga dan menghasilkan pupuk alami gratis"
+            },
+            {
+                id: 4,
+                title: "Bersepeda untuk Kesehatan",
+                category: "transportasi",
+                icon: "🚲",
+                difficulty: "easy",
+                rating: 4.7,
+                description: "Gunakan sepeda untuk perjalanan dekat sambil menjaga kesehatan",
+                steps: [
+                    "Pilih sepeda yang nyaman dan sesuai postur tubuh",
+                    "Rencanakan rute yang aman dan tidak terlalu jauh",
+                    "Gunakan helm dan perlengkapan keselamatan",
+                    "Mulai dengan jarak pendek lalu tingkatkan secara bertahap"
+                ],
+                impact: "Mengurangi emisi CO2 2.6 kg per 10 km dan membakar 400 kalori"
+            },
+            {
+                id: 5,
+                title: "Berkebun Sayuran Sendiri",
+                category: "makanan",
+                icon: "🥬",
+                difficulty: "medium",
+                rating: 4.5,
+                description: "Tanam sayuran sendiri di rumah untuk makanan segar dan organik",
+                steps: [
+                    "Pilih lokasi yang mendapat sinar matahari cukup",
+                    "Siapkan pot atau lahan kecil untuk menanam",
+                    "Pilih bibit sayuran yang mudah tumbuh seperti kangkung atau bayam",
+                    "Siram secara rutin dan berikan pupuk organik"
+                ],
+                impact: "Menghemat 30% biaya belanja sayuran dan mendapat makanan bebas pestisida"
+            },
+            {
+                id: 6,
+                title: "Shower Timer 5 Menit",
+                category: "air",
+                icon: "🚿",
+                difficulty: "easy",
+                rating: 4.4,
+                description: "Batasi waktu mandi untuk menghemat air dan energi",
+                steps: [
+                    "Set timer atau gunakan lagu favorit sebagai patokan waktu",
+                    "Basahi tubuh dengan cepat lalu matikan shower",
+                    "Sabun dan keramas dengan air mati",
+                    "Bilas dengan cepat dan efisien"
+                ],
+                impact: "Menghemat 50 liter air per hari dan mengurangi tagihan air 25%"
+            },
+            {
+                id: 7,
+                title: "Tas Belanja Ramah Lingkungan",
+                category: "sampah",
+                icon: "🛍️",
+                difficulty: "easy",
+                rating: 4.8,
+                description: "Gunakan tas kain atau tas belanja yang bisa digunakan berulang",
+                steps: [
+                    "Beli atau buat tas belanja dari bahan kain yang kuat",
+                    "Simpan tas di mobil, tas, atau dekat pintu rumah",
+                    "Selalu bawa saat berbelanja ke pasar atau supermarket",
+                    "Cuci tas secara berkala untuk menjaga kebersihan"
+                ],
+                impact: "Mengurangi 500+ kantong plastik per tahun dan menghemat Rp 100.000"
+            },
+            {
+                id: 8,
+                title: "Carpooling dengan Teman",
+                category: "transportasi",
+                icon: "🚗",
+                difficulty: "easy",
+                rating: 4.3,
+                description: "Berbagi kendaraan dengan teman untuk mengurangi emisi dan biaya",
+                steps: [
+                    "Koordinasi dengan teman yang searah tujuan",
+                    "Buat jadwal rutin untuk carpooling",
+                    "Bagi biaya bensin secara adil",
+                    "Bergantian sebagai driver untuk keadilan"
+                ],
+                impact: "Mengurangi 50% emisi transportasi dan menghemat 40% biaya bensin"
+            },
+            {
+                id: 9,
+                title: "Meal Prep Anti Food Waste",
+                category: "makanan",
+                icon: "🍱",
+                difficulty: "medium",
+                rating: 4.6,
+                description: "Rencanakan dan siapkan makanan untuk mengurangi pemborosan",
+                steps: [
+                    "Buat menu mingguan berdasarkan bahan yang tersedia",
+                    "Belanja sesuai daftar yang sudah dibuat",
+                    "Siapkan makanan dalam porsi yang tepat",
+                    "Simpan sisa makanan dengan benar di kulkas"
+                ],
+                impact: "Mengurangi 30% food waste dan menghemat Rp 200.000 per bulan"
+            },
+            {
+                id: 10,
+                title: "Unplug Elektronik Tidak Terpakai",
+                category: "energi",
+                icon: "🔌",
+                difficulty: "easy",
+                rating: 4.7,
+                description: "Cabut colokan peralatan elektronik yang tidak digunakan",
+                steps: [
+                    "Identifikasi peralatan yang sering standby seperti TV, charger",
+                    "Gunakan stop kontak dengan saklar untuk memudahkan",
+                    "Biasakan mencabut charger setelah selesai mengisi daya",
+                    "Matikan peralatan sepenuhnya, bukan hanya standby"
+                ],
+                impact: "Menghemat 10% tagihan listrik dan mengurangi risiko korsleting"
+            }
+        ];
+
+        let currentFilter = 'all';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            setupNavigation();
+            renderTips();
+            setupFilters();
+        });
+
+        // Render Tips
+        function renderTips() {
+            const tipsGrid = document.getElementById('tips-grid');
+            const filteredTips = currentFilter === 'all' 
+                ? tipsData 
+                : tipsData.filter(tip => tip.category === currentFilter);
+
+            tipsGrid.innerHTML = '';
+
+            filteredTips.forEach(tip => {
+                const tipCard = document.createElement('div');
+                tipCard.className = 'tip-card';
+                tipCard.onclick = () => openModal(tip);
+                
+                const difficultyClass = `difficulty-${tip.difficulty}`;
+                const difficultyText = {
+                    easy: 'Mudah',
+                    medium: 'Sedang',
+                    hard: 'Sulit'
+                };
+
+                tipCard.innerHTML = `
+                    <div class="tip-header">
+                        <div class="tip-header-content">
+                            <div class="tip-icon">${tip.icon}</div>
+                            <div class="tip-title">${tip.title}</div>
+                            <div class="tip-category">${getCategoryName(tip.category)}</div>
+                        </div>
+                    </div>
+                    <div class="tip-content">
+                        <div class="tip-description">${tip.description}</div>
+                        <div class="tip-impact">
+                            <div class="impact-title">
+                                <i class="fas fa-leaf"></i>
+                                Dampak Positif
+                            </div>
+                            <div class="impact-text">${tip.impact}</div>
+                        </div>
+                        <div class="tip-actions">
+                            <div class="difficulty-badge ${difficultyClass}">
+                                ${difficultyText[tip.difficulty]}
+                            </div>
+                            <div class="tip-rating">
+                                <div class="star">★</div>
+                                <span class="rating-text">${tip.rating}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                tipsGrid.appendChild(tipCard);
+            });
+        }
+
+        // Setup Filters
+        function setupFilters() {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentFilter = btn.dataset.category;
+                    renderTips();
+                });
+            });
+        }
+
+        // Open Modal
+        function openModal(tip) {
+            const modal = document.getElementById('tip-modal');
+            const headerContent = document.getElementById('modal-header-content');
+            const bodyContent = document.getElementById('modal-body-content');
+
+            const difficultyClass = `difficulty-${tip.difficulty}`;
+            const difficultyText = {
+                easy: 'Mudah',
+                medium: 'Sedang',
+                hard: 'Sulit'
+            };
+
+            headerContent.innerHTML = `
+                <div class="tip-icon" style="font-size: 4rem; margin-bottom: var(--spacing-md);">${tip.icon}</div>
+                <div class="tip-title" style="font-size: 2rem; margin-bottom: var(--spacing-sm);">${tip.title}</div>
+                <div class="tip-category">${getCategoryName(tip.category)}</div>
+            `;
+
+            bodyContent.innerHTML = `
+                <div class="tip-description" style="font-size: 1.1rem; margin-bottom: var(--spacing-lg);">
+                    ${tip.description}
+                </div>
+                
+                <h4 style="color: var(--dark-green); margin-bottom: var(--spacing-md); display: flex; align-items: center; gap: var(--spacing-xs);">
+                    <i class="fas fa-list-ol"></i>
+                    Langkah-langkah:
+                </h4>
+                <ol class="tip-steps">
+                    ${tip.steps.map((step, index) => `
+                        <li class="tip-step">
+                            <div class="step-number">${index + 1}</div>
+                            <div class="step-text">${step}</div>
+                        </li>
+                    `).join('')}
+                </ol>
+                
+                <div class="tip-impact">
+                    <div class="impact-title">
+                        <i class="fas fa-leaf"></i>
+                        Dampak Positif
+                    </div>
+                    <div class="impact-text">${tip.impact}</div>
+                </div>
+                
+                <div class="tip-actions">
+                    <div class="difficulty-badge ${difficultyClass}">
+                        Tingkat: ${difficultyText[tip.difficulty]}
+                    </div>
+                    <div class="tip-rating">
+                        <div class="star">★</div>
+                        <span class="rating-text">${tip.rating} / 5.0</span>
+                    </div>
+                </div>
+            `;
+
+            modal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close Modal
+        function closeModal() {
+            const modal = document.getElementById('tip-modal');
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('tip-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'tip-modal') {
+                closeModal();
+            }
+        });
+
+        // Get Category Name
+        function getCategoryName(category) {
+            const names = {
+                energi: 'Hemat Energi',
+                air: 'Hemat Air',
+                sampah: 'Kelola Sampah',
+                transportasi: 'Transportasi',
+                makanan: 'Makanan Sehat'
+            };
+            return names[category] || category;
+        }
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

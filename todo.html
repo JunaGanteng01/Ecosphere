@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco To-Do List - EcoSphere</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .todo-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: var(--spacing-lg);
+        }
+
+        .level-card {
+            background: var(--gradient-primary);
+            color: white;
+            padding: var(--spacing-xl);
+            border-radius: 20px;
+            margin-bottom: var(--spacing-xl);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .level-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        .level-info {
+            position: relative;
+            z-index: 2;
+        }
+
+        .level-number {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .level-title {
+            font-size: 1.5rem;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .xp-bar {
+            background: rgba(255,255,255,0.2);
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: var(--spacing-md) 0;
+        }
+
+        .xp-progress {
+            background: white;
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.5s ease;
+            width: 65%;
+        }
+
+        .xp-text {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .todo-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .stat-card {
+            background: white;
+            padding: var(--spacing-lg);
+            border-radius: 15px;
+            box-shadow: var(--shadow-soft);
+            text-align: center;
+            border: 1px solid rgba(16, 185, 129, 0.1);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto var(--spacing-sm);
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-green);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .todo-input-section {
+            background: white;
+            padding: var(--spacing-xl);
+            border-radius: 20px;
+            box-shadow: var(--shadow-soft);
+            margin-bottom: var(--spacing-xl);
+            border: 1px solid rgba(16, 185, 129, 0.1);
+        }
+
+        .input-group {
+            display: flex;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .todo-input {
+            flex: 1;
+            padding: var(--spacing-md);
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: var(--transition-smooth);
+        }
+
+        .todo-input:focus {
+            outline: none;
+            border-color: var(--primary-green);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .category-select {
+            padding: var(--spacing-md);
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            background: white;
+            font-size: 1rem;
+            min-width: 150px;
+        }
+
+        .add-btn {
+            padding: var(--spacing-md) var(--spacing-lg);
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .todo-categories {
+            display: flex;
+            gap: var(--spacing-sm);
+            flex-wrap: wrap;
+        }
+
+        .category-tag {
+            padding: var(--spacing-xs) var(--spacing-md);
+            background: var(--light-green);
+            color: var(--dark-green);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            border: 2px solid transparent;
+        }
+
+        .category-tag.active {
+            background: var(--primary-green);
+            color: white;
+        }
+
+        .category-tag:hover {
+            border-color: var(--primary-green);
+        }
+
+        .todo-list {
+            display: grid;
+            gap: var(--spacing-md);
+        }
+
+        .todo-item {
+            background: white;
+            padding: var(--spacing-lg);
+            border-radius: 15px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(16, 185, 129, 0.1);
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .todo-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .todo-item.completed {
+            opacity: 0.7;
+            background: #f9fafb;
+        }
+
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+            color: #6b7280;
+        }
+
+        .todo-header {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .todo-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--primary-green);
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-smooth);
+        }
+
+        .todo-checkbox.checked {
+            background: var(--primary-green);
+            color: white;
+        }
+
+        .todo-text {
+            flex: 1;
+            font-weight: 500;
+            color: var(--dark-green);
+        }
+
+        .todo-category {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background: var(--light-green);
+            color: var(--dark-green);
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .todo-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-sm);
+        }
+
+        .action-btn {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: var(--transition-smooth);
+        }
+
+        .edit-btn {
+            background: #fbbf24;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+        }
+
+        .reward-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: var(--spacing-xl);
+            border-radius: 20px;
+            box-shadow: var(--shadow-medium);
+            text-align: center;
+            z-index: 1000;
+            animation: popIn 0.5s ease;
+        }
+
+        .reward-icon {
+            font-size: 4rem;
+            margin-bottom: var(--spacing-md);
+        }
+
+        @keyframes popIn {
+            0% { transform: translate(-50%, -50%) scale(0); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+        }
+
+        @media (max-width: 768px) {
+            .todo-container {
+                padding: var(--spacing-md);
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .todo-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .level-number {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-globe-americas"></i>
+                <span>EcoSphere</span>
+            </div>
+            <div class="nav-menu" id="nav-menu">
+                <a href="index.html" class="nav-link">Beranda</a>
+                <a href="quiz.html" class="nav-link">Quiz Eco</a>
+                <a href="todo.html" class="nav-link active">Eco To-Do</a>
+                <a href="chatbot.html" class="nav-link">AI Assistant</a>
+                <a href="tips.html" class="nav-link">Living Tips</a>
+                <a href="kampanye.html" class="nav-link">Eco Mission</a>
+                <a href="jejak-karbon.html" class="nav-link">Carbon Tracker</a>
+            </div>
+            <div class="nav-toggle" id="nav-toggle">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <a href="index.html" class="back-button">
+                <i class="fas fa-arrow-left"></i>
+                Kembali ke Beranda
+            </a>
+            <h1 class="page-title">Eco To-Do List</h1>
+            <p class="page-subtitle">Rencanakan aksi hijau harianmu dan naik level sebagai Eco Warrior!</p>
+        </div>
+    </section>
+
+    <!-- Todo Content -->
+    <section class="todo-section">
+        <div class="todo-container">
+            <!-- Level Card -->
+            <div class="level-card">
+                <div class="level-info">
+                    <div class="level-number" id="user-level">5</div>
+                    <div class="level-title">🌱 Eco Warrior</div>
+                    <div class="xp-bar">
+                        <div class="xp-progress" id="xp-progress"></div>
+                    </div>
+                    <div class="xp-text">
+                        <span id="current-xp">650</span> / <span id="next-level-xp">1000</span> XP
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="todo-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-number" id="completed-count">23</div>
+                    <div class="stat-label">Tugas Selesai</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <div class="stat-number" id="streak-count">7</div>
+                    <div class="stat-label">Hari Berturut</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <div class="stat-number" id="eco-points">1250</div>
+                    <div class="stat-label">Eco Points</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="stat-number" id="achievements">12</div>
+                    <div class="stat-label">Achievement</div>
+                </div>
+            </div>
+
+            <!-- Input Section -->
+            <div class="todo-input-section">
+                <h3 style="margin-bottom: var(--spacing-md); color: var(--dark-green);">
+                    <i class="fas fa-plus-circle"></i> Tambah Aksi Hijau Baru
+                </h3>
+                <div class="input-group">
+                    <input type="text" class="todo-input" id="todo-input" placeholder="Contoh: Bawa tumbler ke kampus">
+                    <select class="category-select" id="category-select">
+                        <option value="energi">⚡ Hemat Energi</option>
+                        <option value="air">💧 Hemat Air</option>
+                        <option value="sampah">♻️ Kelola Sampah</option>
+                        <option value="transportasi">🚲 Transportasi</option>
+                        <option value="makanan">🥗 Makanan</option>
+                        <option value="edukasi">📚 Edukasi</option>
+                    </select>
+                    <button class="add-btn" onclick="addTodo()">
+                        <i class="fas fa-plus"></i> Tambah
+                    </button>
+                </div>
+                <div class="todo-categories">
+                    <div class="category-tag active" data-category="all">Semua</div>
+                    <div class="category-tag" data-category="energi">⚡ Energi</div>
+                    <div class="category-tag" data-category="air">💧 Air</div>
+                    <div class="category-tag" data-category="sampah">♻️ Sampah</div>
+                    <div class="category-tag" data-category="transportasi">🚲 Transport</div>
+                    <div class="category-tag" data-category="makanan">🥗 Makanan</div>
+                    <div class="category-tag" data-category="edukasi">📚 Edukasi</div>
+                </div>
+            </div>
+
+            <!-- Todo List -->
+            <div class="todo-list" id="todo-list">
+                <!-- Sample todos will be generated by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <script src="script.js"></script>
+    <script>
+        // Todo Data
+        let todos = [
+            { id: 1, text: "Matikan lampu saat tidak digunakan", category: "energi", completed: true, xp: 10 },
+            { id: 2, text: "Bawa tumbler ke kampus", category: "air", completed: false, xp: 15 },
+            { id: 3, text: "Pisahkan sampah organik dan anorganik", category: "sampah", completed: false, xp: 20 },
+            { id: 4, text: "Naik sepeda ke sekolah", category: "transportasi", completed: true, xp: 25 },
+            { id: 5, text: "Beli makanan lokal di pasar", category: "makanan", completed: false, xp: 15 },
+            { id: 6, text: "Bagikan tips hemat energi ke teman", category: "edukasi", completed: false, xp: 30 }
+        ];
+
+        let currentFilter = 'all';
+        let nextId = 7;
+
+        // Category icons
+        const categoryIcons = {
+            energi: '⚡',
+            air: '💧',
+            sampah: '♻️',
+            transportasi: '🚲',
+            makanan: '🥗',
+            edukasi: '📚'
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            setupNavigation();
+            renderTodos();
+            setupCategoryFilters();
+            setupEnterKey();
+            updateStats();
+        });
+
+        // Add Todo
+        function addTodo() {
+            const input = document.getElementById('todo-input');
+            const categorySelect = document.getElementById('category-select');
+            
+            if (input.value.trim() === '') {
+                showNotification('Masukkan aksi hijau yang ingin dilakukan!', 'error');
+                return;
+            }
+
+            const newTodo = {
+                id: nextId++,
+                text: input.value.trim(),
+                category: categorySelect.value,
+                completed: false,
+                xp: Math.floor(Math.random() * 20) + 10 // Random XP 10-30
+            };
+
+            todos.unshift(newTodo);
+            input.value = '';
+            renderTodos();
+            updateStats();
+            showNotification('Aksi hijau berhasil ditambahkan! 🌱', 'success');
+        }
+
+        // Render Todos
+        function renderTodos() {
+            const todoList = document.getElementById('todo-list');
+            const filteredTodos = currentFilter === 'all' 
+                ? todos 
+                : todos.filter(todo => todo.category === currentFilter);
+
+            todoList.innerHTML = '';
+
+            if (filteredTodos.length === 0) {
+                todoList.innerHTML = `
+                    <div style="text-align: center; padding: var(--spacing-xl); color: #6b7280;">
+                        <i class="fas fa-seedling" style="font-size: 3rem; margin-bottom: var(--spacing-md); opacity: 0.5;"></i>
+                        <p>Belum ada aksi hijau. Yuk mulai berkontribusi untuk lingkungan!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filteredTodos.forEach(todo => {
+                const todoElement = document.createElement('div');
+                todoElement.className = `todo-item ${todo.completed ? 'completed' : ''}`;
+                todoElement.innerHTML = `
+                    <div class="todo-header">
+                        <div class="todo-checkbox ${todo.completed ? 'checked' : ''}" onclick="toggleTodo(${todo.id})">
+                            ${todo.completed ? '<i class="fas fa-check"></i>' : ''}
+                        </div>
+                        <div class="todo-text">${todo.text}</div>
+                        <div class="todo-category">${categoryIcons[todo.category]} ${getCategoryName(todo.category)}</div>
+                    </div>
+                    <div class="todo-actions">
+                        <span style="color: var(--primary-green); font-weight: 600; font-size: 0.9rem;">
+                            +${todo.xp} XP
+                        </span>
+                        <button class="action-btn edit-btn" onclick="editTodo(${todo.id})">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="action-btn delete-btn" onclick="deleteTodo(${todo.id})">
+                            <i class="fas fa-trash"></i> Hapus
+                        </button>
+                    </div>
+                `;
+                todoList.appendChild(todoElement);
+            });
+        }
+
+        // Toggle Todo
+        function toggleTodo(id) {
+            const todo = todos.find(t => t.id === id);
+            if (todo) {
+                todo.completed = !todo.completed;
+                
+                if (todo.completed) {
+                    showReward(todo.xp);
+                    updateXP(todo.xp);
+                }
+                
+                renderTodos();
+                updateStats();
+            }
+        }
+
+        // Edit Todo
+        function editTodo(id) {
+            const todo = todos.find(t => t.id === id);
+            if (todo) {
+                const newText = prompt('Edit aksi hijau:', todo.text);
+                if (newText && newText.trim() !== '') {
+                    todo.text = newText.trim();
+                    renderTodos();
+                    showNotification('Aksi hijau berhasil diupdate! ✏️', 'success');
+                }
+            }
+        }
+
+        // Delete Todo
+        function deleteTodo(id) {
+            if (confirm('Yakin ingin menghapus aksi hijau ini?')) {
+                todos = todos.filter(t => t.id !== id);
+                renderTodos();
+                updateStats();
+                showNotification('Aksi hijau berhasil dihapus! 🗑️', 'success');
+            }
+        }
+
+        // Setup Category Filters
+        function setupCategoryFilters() {
+            document.querySelectorAll('.category-tag').forEach(tag => {
+                tag.addEventListener('click', () => {
+                    document.querySelectorAll('.category-tag').forEach(t => t.classList.remove('active'));
+                    tag.classList.add('active');
+                    currentFilter = tag.dataset.category;
+                    renderTodos();
+                });
+            });
+        }
+
+        // Setup Enter Key
+        function setupEnterKey() {
+            document.getElementById('todo-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    addTodo();
+                }
+            });
+        }
+
+        // Update Stats
+        function updateStats() {
+            const completedTodos = todos.filter(t => t.completed);
+            document.getElementById('completed-count').textContent = completedTodos.length;
+            
+            // Calculate eco points
+            const ecoPoints = completedTodos.reduce((sum, todo) => sum + todo.xp, 0);
+            document.getElementById('eco-points').textContent = ecoPoints;
+        }
+
+        // Update XP
+        function updateXP(gainedXP) {
+            const currentXPElement = document.getElementById('current-xp');
+            const currentXP = parseInt(currentXPElement.textContent);
+            const newXP = currentXP + gainedXP;
+            
+            currentXPElement.textContent = newXP;
+            
+            // Update progress bar
+            const nextLevelXP = parseInt(document.getElementById('next-level-xp').textContent);
+            const progress = (newXP / nextLevelXP) * 100;
+            document.getElementById('xp-progress').style.width = Math.min(progress, 100) + '%';
+            
+            // Check level up
+            if (newXP >= nextLevelXP) {
+                levelUp();
+            }
+        }
+
+        // Level Up
+        function levelUp() {
+            const levelElement = document.getElementById('user-level');
+            const currentLevel = parseInt(levelElement.textContent);
+            const newLevel = currentLevel + 1;
+            
+            levelElement.textContent = newLevel;
+            document.getElementById('current-xp').textContent = '0';
+            document.getElementById('next-level-xp').textContent = newLevel * 200;
+            document.getElementById('xp-progress').style.width = '0%';
+            
+            showLevelUpReward(newLevel);
+        }
+
+        // Show Reward
+        function showReward(xp) {
+            const overlay = document.createElement('div');
+            overlay.className = 'overlay';
+            
+            const popup = document.createElement('div');
+            popup.className = 'reward-popup';
+            popup.innerHTML = `
+                <div class="reward-icon">🎉</div>
+                <h3 style="color: var(--primary-green); margin-bottom: var(--spacing-sm);">Aksi Selesai!</h3>
+                <p style="color: #6b7280; margin-bottom: var(--spacing-md);">Kamu mendapat <strong>+${xp} XP</strong></p>
+                <button class="btn-primary" onclick="closeReward()">Lanjutkan</button>
+            `;
+            
+            document.body.appendChild(overlay);
+            document.body.appendChild(popup);
+            
+            setTimeout(() => {
+                closeReward();
+            }, 3000);
+        }
+
+        // Show Level Up Reward
+        function showLevelUpReward(level) {
+            const overlay = document.createElement('div');
+            overlay.className = 'overlay';
+            
+            const popup = document.createElement('div');
+            popup.className = 'reward-popup';
+            popup.innerHTML = `
+                <div class="reward-icon">🏆</div>
+                <h3 style="color: var(--primary-green); margin-bottom: var(--spacing-sm);">Level Up!</h3>
+                <p style="color: #6b7280; margin-bottom: var(--spacing-md);">Selamat! Kamu naik ke <strong>Level ${level}</strong></p>
+                <button class="btn-primary" onclick="closeReward()">Amazing!</button>
+            `;
+            
+            document.body.appendChild(overlay);
+            document.body.appendChild(popup);
+        }
+
+        // Close Reward
+        function closeReward() {
+            const overlay = document.querySelector('.overlay');
+            const popup = document.querySelector('.reward-popup');
+            if (overlay) overlay.remove();
+            if (popup) popup.remove();
+        }
+
+        // Get Category Name
+        function getCategoryName(category) {
+            const names = {
+                energi: 'Energi',
+                air: 'Air',
+                sampah: 'Sampah',
+                transportasi: 'Transport',
+                makanan: 'Makanan',
+                edukasi: 'Edukasi'
+            };
+            return names[category] || category;
+        }
+    </script>
+</body>
+</html>

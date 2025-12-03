@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoSphere - Gerakan Digital untuk Lingkungan Berkelanjutan</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-globe-americas"></i>
+                <span>EcoSphere</span>
+            </div>
+            <div class="nav-menu" id="nav-menu">
+                <a href="#home" class="nav-link active">Beranda</a>
+                <a href="quiz.html" class="nav-link">Quiz Eco</a>
+                <a href="todo.html" class="nav-link">Eco To-Do</a>
+                <a href="chatbot.html" class="nav-link">AI Assistant</a>
+                <a href="tips.html" class="nav-link">Living Tips</a>
+                <a href="kampanye.html" class="nav-link">Eco Mission</a>
+                <a href="jejak-karbon.html" class="nav-link">Carbon Tracker</a>
+            </div>
+            <div class="nav-toggle" id="nav-toggle">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-particles" id="particles"></div>
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1 class="hero-title">
+                    <span class="typing-text" id="typing-text"></span>
+                    <span class="cursor">|</span>
+                </h1>
+                <p class="hero-subtitle">Bergabunglah dalam gerakan digital untuk menciptakan masa depan yang berkelanjutan. Setiap aksi kecil adalah langkah besar menuju planet yang lebih hijau.</p>
+                <div class="hero-buttons">
+                    <button class="btn-primary" onclick="scrollToSection('about')">
+                        <span>Mulai Petualangan</span>
+                        <i class="fas fa-rocket"></i>
+                    </button>
+                    <button class="btn-secondary" onclick="window.location.href='quiz.html'">
+                        <span>Tes Eco IQ</span>
+                        <i class="fas fa-brain"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="floating-planet">
+                    <div class="planet">
+                        <div class="atmosphere"></div>
+                        <div class="continents"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <div class="scroll-arrow"></div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about" id="about">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title" data-reveal>Tentang EcoSphere</h2>
+                <p class="section-subtitle" data-reveal>Platform digital yang menghubungkan generasi muda dengan aksi lingkungan nyata</p>
+            </div>
+            <div class="about-grid">
+                <div class="about-card" data-reveal>
+                    <div class="card-icon">
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                    <h3>Edukasi Interaktif</h3>
+                    <p>Belajar tentang lingkungan melalui quiz, games, dan konten visual yang menarik</p>
+                </div>
+                <div class="about-card" data-reveal>
+                    <div class="card-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Komunitas Aksi</h3>
+                    <p>Bergabung dengan eco-warriors untuk menciptakan dampak positif bersama</p>
+                </div>
+                <div class="about-card" data-reveal>
+                    <div class="card-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Tracking Progress</h3>
+                    <p>Pantau jejak karbon dan pencapaian eco-mission dengan visualisasi real-time</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title" data-reveal>Fitur Unggulan</h2>
+                <p class="section-subtitle" data-reveal>Jelajahi berbagai tools untuk meningkatkan kesadaran lingkungan</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card" data-reveal onclick="window.location.href='quiz.html'">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3>Eco Quiz Challenge</h3>
+                    <p>Uji pengetahuan lingkunganmu dengan quiz interaktif yang seru</p>
+                    <div class="feature-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+                <div class="feature-card" data-reveal onclick="window.location.href='todo.html'">
+                    <div class="feature-icon">
+                        <i class="fas fa-list-check"></i>
+                    </div>
+                    <h3>Green To-Do List</h3>
+                    <p>Rencanakan aksi hijau harian dengan sistem reward dan level up</p>
+                    <div class="feature-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+                <div class="feature-card" data-reveal onclick="window.location.href='chatbot.html'">
+                    <div class="feature-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3>EcoBot Assistant</h3>
+                    <p>Tanya jawab dengan AI assistant tentang solusi lingkungan</p>
+                    <div class="feature-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+                <div class="feature-card" data-reveal onclick="window.location.href='tips.html'">
+                    <div class="feature-icon">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <h3>Living Tips</h3>
+                    <p>Kumpulan tips ramah lingkungan dalam kartu interaktif</p>
+                    <div class="feature-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+                <div class="feature-card" data-reveal onclick="window.location.href='kampanye.html'">
+                    <div class="feature-icon">
+                        <i class="fas fa-map"></i>
+                    </div>
+                    <h3>Eco Mission Map</h3>
+                    <p>Jelajahi planet dan unlock berbagai kampanye lingkungan</p>
+                    <div class="feature-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+                <div class="feature-card" data-reveal onclick="window.location.href='jejak-karbon.html'">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-area"></i>
+                    </div>
+                    <h3>Carbon Footprint</h3>
+                    <p>Visualisasi jejak karbon global dengan infografis interaktif</p>
+                    <div class="feature-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-item" data-reveal>
+                    <div class="stat-number" data-count="1250">0</div>
+                    <div class="stat-label">Eco Warriors Aktif</div>
+                </div>
+                <div class="stat-item" data-reveal>
+                    <div class="stat-number" data-count="5680">0</div>
+                    <div class="stat-label">Aksi Hijau Selesai</div>
+                </div>
+                <div class="stat-item" data-reveal>
+                    <div class="stat-number" data-count="89">0</div>
+                    <div class="stat-label">Kampanye Aktif</div>
+                </div>
+                <div class="stat-item" data-reveal>
+                    <div class="stat-number" data-count="342">0</div>
+                    <div class="stat-label">Ton CO2 Dikurangi</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="footer-logo">
+                        <i class="fas fa-globe-americas"></i>
+                        <span>EcoSphere</span>
+                    </div>
+                    <p>Gerakan digital untuk lingkungan berkelanjutan. Mari bersama-sama ciptakan masa depan yang lebih hijau.</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Navigasi</h4>
+                    <ul>
+                        <li><a href="quiz.html">Quiz Eco</a></li>
+                        <li><a href="todo.html">Eco To-Do</a></li>
+                        <li><a href="chatbot.html">AI Assistant</a></li>
+                        <li><a href="tips.html">Living Tips</a></li>
+                    </ul>
+                </div>
+                <div class="footer-contact">
+                    <h4>Kontak</h4>
+                    <p><i class="fas fa-envelope"></i> info@ecosphere.id</p>
+                    <p><i class="fas fa-phone"></i> +62 812 3456 7890</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-tiktok"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 EcoSphere. Dibuat dengan 💚 untuk INVENTION 2025</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

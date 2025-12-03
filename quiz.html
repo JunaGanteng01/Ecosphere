@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco Quiz Challenge - EcoSphere</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .quiz-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: var(--spacing-lg);
+        }
+
+        .quiz-header {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+            background: white;
+            padding: var(--spacing-xl);
+            border-radius: 20px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .quiz-progress {
+            width: 100%;
+            height: 10px;
+            background: #e5e7eb;
+            border-radius: 5px;
+            margin: var(--spacing-md) 0;
+            overflow: hidden;
+        }
+
+        .quiz-progress-bar {
+            height: 100%;
+            background: var(--gradient-primary);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 5px;
+        }
+
+        .quiz-card {
+            background: white;
+            border-radius: 20px;
+            padding: var(--spacing-xl);
+            box-shadow: var(--shadow-soft);
+            margin-bottom: var(--spacing-lg);
+            border: 1px solid rgba(16, 185, 129, 0.1);
+            animation: slideInUp 0.5s ease-out;
+        }
+
+        .quiz-question {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--dark-green);
+            margin-bottom: var(--spacing-lg);
+            line-height: 1.4;
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: var(--spacing-md);
+        }
+
+        .quiz-option {
+            padding: var(--spacing-md);
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quiz-option:hover {
+            background: var(--light-green);
+            border-color: var(--primary-green);
+            transform: translateY(-2px);
+        }
+
+        .quiz-option.selected {
+            background: var(--light-green);
+            border-color: var(--primary-green);
+        }
+
+        .quiz-option.correct {
+            background: #d1fae5;
+            border-color: var(--primary-green);
+            animation: correctPulse 0.5s ease;
+        }
+
+        .quiz-option.incorrect {
+            background: #fee2e2;
+            border-color: #ef4444;
+            animation: incorrectShake 0.5s ease;
+        }
+
+        .quiz-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: var(--spacing-lg);
+        }
+
+        .quiz-result {
+            text-align: center;
+            padding: var(--spacing-xl);
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .result-score {
+            font-size: 4rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .result-level {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--dark-green);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .result-badge {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto var(--spacing-lg);
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            animation: bounceIn 1s ease;
+        }
+
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes correctPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes incorrectShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .quiz-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: var(--spacing-md);
+            margin: var(--spacing-lg) 0;
+        }
+
+        .stat-box {
+            background: #f9fafb;
+            padding: var(--spacing-md);
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-green);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+
+        @media (max-width: 768px) {
+            .quiz-container {
+                padding: var(--spacing-md);
+            }
+            
+            .quiz-question {
+                font-size: 1.25rem;
+            }
+            
+            .result-score {
+                font-size: 3rem;
+            }
+            
+            .result-badge {
+                width: 100px;
+                height: 100px;
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-globe-americas"></i>
+                <span>EcoSphere</span>
+            </div>
+            <div class="nav-menu" id="nav-menu">
+                <a href="index.html" class="nav-link">Beranda</a>
+                <a href="quiz.html" class="nav-link active">Quiz Eco</a>
+                <a href="todo.html" class="nav-link">Eco To-Do</a>
+                <a href="chatbot.html" class="nav-link">AI Assistant</a>
+                <a href="tips.html" class="nav-link">Living Tips</a>
+                <a href="kampanye.html" class="nav-link">Eco Mission</a>
+                <a href="jejak-karbon.html" class="nav-link">Carbon Tracker</a>
+            </div>
+            <div class="nav-toggle" id="nav-toggle">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <a href="index.html" class="back-button">
+                <i class="fas fa-arrow-left"></i>
+                Kembali ke Beranda
+            </a>
+            <h1 class="page-title">Eco Quiz Challenge</h1>
+            <p class="page-subtitle">Uji pengetahuan lingkunganmu dan temukan seberapa hijau pikiranmu!</p>
+        </div>
+    </section>
+
+    <!-- Quiz Content -->
+    <section class="quiz-section">
+        <div class="quiz-container">
+            <!-- Quiz Start Screen -->
+            <div id="quiz-start" class="quiz-card">
+                <div class="quiz-header">
+                    <h2>🧠 Siap untuk tantangan?</h2>
+                    <p>Quiz ini terdiri dari 10 pertanyaan tentang lingkungan dan keberlanjutan. Setiap jawaban benar mendapat 10 poin!</p>
+                    <div class="quiz-stats">
+                        <div class="stat-box">
+                            <div class="stat-number">10</div>
+                            <div class="stat-label">Pertanyaan</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-number">60</div>
+                            <div class="stat-label">Detik/Soal</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-number">100</div>
+                            <div class="stat-label">Poin Maks</div>
+                        </div>
+                    </div>
+                    <button class="btn-primary" onclick="startQuiz()">
+                        <span>Mulai Quiz</span>
+                        <i class="fas fa-play"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quiz Game Screen -->
+            <div id="quiz-game" class="hidden">
+                <div class="quiz-header">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-md);">
+                        <h3>Pertanyaan <span id="current-question">1</span> dari <span id="total-questions">10</span></h3>
+                        <div style="text-align: right;">
+                            <div style="font-size: 1.2rem; font-weight: 600; color: var(--primary-green);">
+                                ⏰ <span id="timer">60</span>s
+                            </div>
+                            <div style="font-size: 1rem; color: #6b7280;">
+                                Skor: <span id="current-score">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="quiz-progress">
+                        <div class="quiz-progress-bar" id="progress-bar"></div>
+                    </div>
+                </div>
+
+                <div class="quiz-card">
+                    <div class="quiz-question" id="question-text"></div>
+                    <div class="quiz-options" id="options-container"></div>
+                    <div class="quiz-nav">
+                        <button class="btn-secondary" onclick="skipQuestion()" id="skip-btn">
+                            <span>Lewati</span>
+                            <i class="fas fa-forward"></i>
+                        </button>
+                        <button class="btn-primary" onclick="nextQuestion()" id="next-btn" style="display: none;">
+                            <span>Lanjut</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Result Screen -->
+            <div id="quiz-result" class="hidden">
+                <div class="quiz-result">
+                    <div class="result-badge" id="result-badge">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="result-score" id="final-score">0</div>
+                    <div class="result-level" id="result-level">Eco Beginner</div>
+                    <p id="result-message">Bagus! Terus belajar untuk menjadi Eco Expert!</p>
+                    
+                    <div class="quiz-stats">
+                        <div class="stat-box">
+                            <div class="stat-number" id="correct-answers">0</div>
+                            <div class="stat-label">Benar</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-number" id="wrong-answers">0</div>
+                            <div class="stat-label">Salah</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-number" id="time-taken">0</div>
+                            <div class="stat-label">Waktu</div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: var(--spacing-md); justify-content: center; margin-top: var(--spacing-lg);">
+                        <button class="btn-primary" onclick="restartQuiz()">
+                            <span>Main Lagi</span>
+                            <i class="fas fa-redo"></i>
+                        </button>
+                        <button class="btn-secondary" onclick="window.location.href='index.html'">
+                            <span>Beranda</span>
+                            <i class="fas fa-home"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="script.js"></script>
+    <script>
+        // Quiz Data
+        const quizData = [
+            {
+                question: "Apa yang dimaksud dengan 'carbon footprint'?",
+                options: [
+                    "Jejak kaki yang tersisa di tanah",
+                    "Total emisi gas rumah kaca yang dihasilkan oleh aktivitas manusia",
+                    "Jumlah karbon dalam makanan",
+                    "Ukuran sepatu berbahan karbon"
+                ],
+                correct: 1
+            },
+            {
+                question: "Manakah sumber energi terbarukan yang paling ramah lingkungan?",
+                options: [
+                    "Batu bara",
+                    "Minyak bumi",
+                    "Gas alam",
+                    "Energi matahari"
+                ],
+                correct: 3
+            },
+            {
+                question: "Berapa lama waktu yang dibutuhkan plastik untuk terurai secara alami?",
+                options: [
+                    "10-20 tahun",
+                    "50-100 tahun",
+                    "200-500 tahun",
+                    "1000+ tahun"
+                ],
+                correct: 2
+            },
+            {
+                question: "Apa kepanjangan dari SDGs?",
+                options: [
+                    "Sustainable Development Goals",
+                    "Social Development Groups",
+                    "Special Development Guidelines",
+                    "Standard Development Goals"
+                ],
+                correct: 0
+            },
+            {
+                question: "Manakah yang BUKAN termasuk gas rumah kaca?",
+                options: [
+                    "Karbon dioksida (CO2)",
+                    "Metana (CH4)",
+                    "Oksigen (O2)",
+                    "Nitrogen oksida (N2O)"
+                ],
+                correct: 2
+            },
+            {
+                question: "Prinsip 3R dalam pengelolaan sampah adalah:",
+                options: [
+                    "Reduce, Reuse, Recycle",
+                    "Read, Write, Remember",
+                    "Run, Rest, Repeat",
+                    "Red, Green, Blue"
+                ],
+                correct: 0
+            },
+            {
+                question: "Manakah transportasi yang paling ramah lingkungan?",
+                options: [
+                    "Mobil pribadi",
+                    "Motor",
+                    "Sepeda",
+                    "Pesawat terbang"
+                ],
+                correct: 2
+            },
+            {
+                question: "Apa yang dimaksud dengan 'biodegradable'?",
+                options: [
+                    "Dapat diurai oleh mikroorganisme",
+                    "Dapat didaur ulang",
+                    "Dapat dibakar",
+                    "Dapat dimakan"
+                ],
+                correct: 0
+            },
+            {
+                question: "Lapisan ozon berfungsi untuk:",
+                options: [
+                    "Menghasilkan oksigen",
+                    "Melindungi bumi dari radiasi UV",
+                    "Mengatur cuaca",
+                    "Menyimpan air"
+                ],
+                correct: 1
+            },
+            {
+                question: "Manakah yang merupakan dampak dari pemanasan global?",
+                options: [
+                    "Musim dingin yang lebih panjang",
+                    "Kenaikan permukaan air laut",
+                    "Berkurangnya CO2 di atmosfer",
+                    "Bertambahnya es di kutub"
+                ],
+                correct: 1
+            }
+        ];
+
+        // Quiz State
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+        let timer;
+        let timeLeft = 60;
+        let startTime;
+        let selectedAnswer = null;
+
+        // Start Quiz
+        function startQuiz() {
+            document.getElementById('quiz-start').classList.add('hidden');
+            document.getElementById('quiz-game').classList.remove('hidden');
+            
+            currentQuestionIndex = 0;
+            score = 0;
+            correctAnswers = 0;
+            wrongAnswers = 0;
+            startTime = Date.now();
+            
+            showQuestion();
+            startTimer();
+        }
+
+        // Show Question
+        function showQuestion() {
+            const question = quizData[currentQuestionIndex];
+            
+            document.getElementById('current-question').textContent = currentQuestionIndex + 1;
+            document.getElementById('question-text').textContent = question.question;
+            document.getElementById('current-score').textContent = score;
+            
+            const progressPercent = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = progressPercent + '%';
+            
+            // Clear previous options
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            // Add new options
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'quiz-option';
+                optionElement.textContent = option;
+                optionElement.addEventListener('click', () => selectOption(index, optionElement));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Reset buttons
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('skip-btn').style.display = 'inline-flex';
+            selectedAnswer = null;
+            
+            // Reset timer
+            timeLeft = 60;
+            startTimer();
+        }
+
+        // Select Option
+        function selectOption(index, element) {
+            if (selectedAnswer !== null) return;
+            
+            selectedAnswer = index;
+            const question = quizData[currentQuestionIndex];
+            
+            // Remove previous selections
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            element.classList.add('selected');
+            
+            // Stop timer
+            clearInterval(timer);
+            
+            // Check answer after delay
+            setTimeout(() => {
+                checkAnswer(index);
+            }, 500);
+        }
+
+        // Check Answer
+        function checkAnswer(selectedIndex) {
+            const question = quizData[currentQuestionIndex];
+            const options = document.querySelectorAll('.quiz-option');
+            
+            if (selectedIndex === question.correct) {
+                options[selectedIndex].classList.add('correct');
+                score += 10;
+                correctAnswers++;
+                showNotification('🎉 Benar! +10 poin', 'success');
+            } else {
+                options[selectedIndex].classList.add('incorrect');
+                options[question.correct].classList.add('correct');
+                wrongAnswers++;
+                showNotification('❌ Salah! Jawaban yang benar sudah ditandai', 'error');
+            }
+            
+            document.getElementById('current-score').textContent = score;
+            document.getElementById('skip-btn').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'inline-flex';
+        }
+
+        // Skip Question
+        function skipQuestion() {
+            wrongAnswers++;
+            clearInterval(timer);
+            showNotification('⏭️ Pertanyaan dilewati', 'info');
+            
+            setTimeout(() => {
+                nextQuestion();
+            }, 1000);
+        }
+
+        // Next Question
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        // Start Timer
+        function startTimer() {
+            clearInterval(timer);
+            timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    if (selectedAnswer === null) {
+                        skipQuestion();
+                    }
+                }
+            }, 1000);
+        }
+
+        // Show Result
+        function showResult() {
+            document.getElementById('quiz-game').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+            
+            const totalTime = Math.round((Date.now() - startTime) / 1000);
+            const percentage = (score / 100) * 100;
+            
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('correct-answers').textContent = correctAnswers;
+            document.getElementById('wrong-answers').textContent = wrongAnswers;
+            document.getElementById('time-taken').textContent = totalTime + 's';
+            
+            // Determine level and message
+            let level, message, icon;
+            if (percentage >= 90) {
+                level = "🌟 Eco Expert";
+                message = "Luar biasa! Kamu adalah seorang ahli lingkungan!";
+                icon = "fas fa-crown";
+            } else if (percentage >= 70) {
+                level = "🌱 Eco Warrior";
+                message = "Hebat! Pengetahuan lingkunganmu sudah baik!";
+                icon = "fas fa-medal";
+            } else if (percentage >= 50) {
+                level = "🌿 Eco Learner";
+                message = "Bagus! Terus belajar untuk meningkatkan pengetahuan!";
+                icon = "fas fa-trophy";
+            } else {
+                level = "🌱 Eco Beginner";
+                message = "Jangan menyerah! Mulai pelajari lebih banyak tentang lingkungan!";
+                icon = "fas fa-seedling";
+            }
+            
+            document.getElementById('result-level').textContent = level;
+            document.getElementById('result-message').textContent = message;
+            document.getElementById('result-badge').innerHTML = `<i class="${icon}"></i>`;
+        }
+
+        // Restart Quiz
+        function restartQuiz() {
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-start').classList.remove('hidden');
+            
+            currentQuestionIndex = 0;
+            score = 0;
+            correctAnswers = 0;
+            wrongAnswers = 0;
+            selectedAnswer = null;
+            clearInterval(timer);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            setupNavigation();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco Mission Map - EcoSphere</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .mission-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-lg);
+        }
+
+        .planet-explorer {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            border-radius: 20px;
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-xl);
+            position: relative;
+            overflow: hidden;
+            min-height: 500px;
+        }
+
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        .planet-map {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            margin: 0 auto;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            box-shadow: 0 0 50px rgba(16, 185, 129, 0.3);
+            animation: rotatePlanet 30s linear infinite;
+        }
+
+        .mission-point {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: var(--accent-yellow);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            animation: pulse 2s infinite;
+            border: 3px solid white;
+            box-shadow: 0 4px 15px rgba(251, 191, 36, 0.4);
+        }
+
+        .mission-point:hover {
+            transform: scale(1.2);
+            animation: none;
+        }
+
+        .mission-point.completed {
+            background: #4ade80;
+            box-shadow: 0 4px 15px rgba(74, 222, 128, 0.4);
+        }
+
+        .mission-point.locked {
+            background: #6b7280;
+            box-shadow: 0 4px 15px rgba(107, 114, 128, 0.4);
+            cursor: not-allowed;
+        }
+
+        .mission-info {
+            position: absolute;
+            bottom: var(--spacing-lg);
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: var(--spacing-lg);
+            border-radius: 15px;
+            text-align: center;
+            min-width: 300px;
+            box-shadow: var(--shadow-medium);
+        }
+
+        .mission-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark-green);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .mission-description {
+            color: #6b7280;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .mission-progress {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .progress-text {
+            font-weight: 600;
+            color: var(--primary-green);
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            margin: 0 var(--spacing-md);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gradient-primary);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .mission-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .stat-card {
+            background: white;
+            padding: var(--spacing-lg);
+            border-radius: 15px;
+            box-shadow: var(--shadow-soft);
+            text-align: center;
+            border: 1px solid rgba(16, 185, 129, 0.1);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto var(--spacing-sm);
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-green);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .missions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: var(--spacing-xl);
+        }
+
+        .mission-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow-soft);
+            transition: var(--transition-smooth);
+            border: 1px solid rgba(16, 185, 129, 0.1);
+            position: relative;
+        }
+
+        .mission-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .mission-card.locked {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .mission-header {
+            background: var(--gradient-primary);
+            color: white;
+            padding: var(--spacing-lg);
+            position: relative;
+        }
+
+        .mission-badge {
+            position: absolute;
+            top: var(--spacing-md);
+            right: var(--spacing-md);
+            background: rgba(255, 255, 255, 0.2);
+            padding: var(--spacing-xs) var(--spacing-md);
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .mission-icon {
+            font-size: 3rem;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .mission-name {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .mission-subtitle {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .mission-content {
+            padding: var(--spacing-lg);
+        }
+
+        .mission-desc {
+            color: #6b7280;
+            line-height: 1.6;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .mission-targets {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .target-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: var(--spacing-sm) 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .target-item:last-child {
+            border-bottom: none;
+        }
+
+        .target-icon {
+            width: 30px;
+            height: 30px;
+            background: var(--light-green);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--dark-green);
+            font-size: 0.9rem;
+        }
+
+        .target-text {
+            flex: 1;
+            color: var(--dark-green);
+            font-weight: 500;
+        }
+
+        .target-progress {
+            font-size: 0.9rem;
+            color: var(--primary-green);
+            font-weight: 600;
+        }
+
+        .mission-actions {
+            display: flex;
+            gap: var(--spacing-md);
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .join-btn {
+            flex: 1;
+            padding: var(--spacing-md);
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .join-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .join-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .mission-reward {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            color: var(--accent-yellow);
+            font-weight: 600;
+        }
+
+        @keyframes rotatePlanet {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @media (max-width: 768px) {
+            .mission-container {
+                padding: var(--spacing-md);
+            }
+            
+            .planet-map {
+                width: 300px;
+                height: 300px;
+            }
+            
+            .mission-info {
+                min-width: 250px;
+                bottom: var(--spacing-md);
+            }
+            
+            .missions-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .mission-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-globe-americas"></i>
+                <span>EcoSphere</span>
+            </div>
+            <div class="nav-menu" id="nav-menu">
+                <a href="index.html" class="nav-link">Beranda</a>
+                <a href="quiz.html" class="nav-link">Quiz Eco</a>
+                <a href="todo.html" class="nav-link">Eco To-Do</a>
+                <a href="chatbot.html" class="nav-link">AI Assistant</a>
+                <a href="tips.html" class="nav-link">Living Tips</a>
+                <a href="kampanye.html" class="nav-link active">Eco Mission</a>
+                <a href="jejak-karbon.html" class="nav-link">Carbon Tracker</a>
+            </div>
+            <div class="nav-toggle" id="nav-toggle">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <a href="index.html" class="back-button">
+                <i class="fas fa-arrow-left"></i>
+                Kembali ke Beranda
+            </a>
+            <h1 class="page-title">Eco Mission Map</h1>
+            <p class="page-subtitle">Jelajahi planet dan unlock berbagai kampanye lingkungan untuk menyelamatkan bumi</p>
+        </div>
+    </section>
+
+    <!-- Mission Content -->
+    <section class="mission-section">
+        <div class="mission-container">
+            <!-- Planet Explorer -->
+            <div class="planet-explorer">
+                <div class="stars" id="stars"></div>
+                <div class="planet-map" id="planet-map">
+                    <!-- Mission points will be generated by JavaScript -->
+                </div>
+                <div class="mission-info" id="mission-info">
+                    <div class="mission-title">Selamat Datang di Eco Mission Map!</div>
+                    <div class="mission-description">
+                        Klik pada titik misi di planet untuk menjelajahi kampanye lingkungan yang tersedia.
+                        Selesaikan misi untuk unlock area baru dan dapatkan reward!
+                    </div>
+                    <div class="mission-progress">
+                        <span class="progress-text">Progress Global</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 65%"></div>
+                        </div>
+                        <span class="progress-text">65%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mission Stats -->
+            <div class="mission-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-number" id="participants-count">2,847</div>
+                    <div class="stat-label">Eco Warriors Aktif</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-flag"></i>
+                    </div>
+                    <div class="stat-number" id="missions-completed">156</div>
+                    <div class="stat-label">Misi Selesai</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <div class="stat-number" id="co2-saved">1,234</div>
+                    <div class="stat-label">Ton CO2 Dikurangi</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="stat-number" id="rewards-earned">89</div>
+                    <div class="stat-label">Achievement Unlocked</div>
+                </div>
+            </div>
+
+            <!-- Missions Grid -->
+            <div class="missions-grid" id="missions-grid">
+                <!-- Mission cards will be generated by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <script src="script.js"></script>
+    <script>
+        // Mission Data
+        const missionsData = [
+            {
+                id: 1,
+                name: "Clean Ocean Initiative",
+                subtitle: "Bersihkan Lautan dari Sampah Plastik",
+                icon: "🌊",
+                status: "active",
+                position: { top: "20%", left: "30%" },
+                description: "Bergabunglah dalam gerakan global untuk membersihkan lautan dari sampah plastik dan melindungi kehidupan laut.",
+                targets: [
+                    { icon: "🗑️", text: "Kumpulkan 1000 kg sampah plastik", progress: "750/1000" },
+                    { icon: "👥", text: "Rekrut 500 volunteer", progress: "423/500" },
+                    { icon: "🏖️", text: "Bersihkan 10 pantai", progress: "7/10" }
+                ],
+                reward: "500 Eco Points",
+                participants: 1247
+            },
+            {
+                id: 2,
+                name: "Green Energy Revolution",
+                subtitle: "Transisi ke Energi Terbarukan",
+                icon: "⚡",
+                status: "active",
+                position: { top: "40%", left: "70%" },
+                description: "Kampanye untuk mempromosikan penggunaan energi terbarukan dan mengurangi ketergantungan pada bahan bakar fosil.",
+                targets: [
+                    { icon: "☀️", text: "Install 100 panel surya", progress: "67/100" },
+                    { icon: "💡", text: "Hemat 10,000 kWh listrik", progress: "8,234/10,000" },
+                    { icon: "🏠", text: "Edukasi 1000 rumah tangga", progress: "756/1000" }
+                ],
+                reward: "750 Eco Points",
+                participants: 892
+            },
+            {
+                id: 3,
+                name: "Urban Forest Project",
+                subtitle: "Hijaukan Kota dengan Pohon",
+                icon: "🌳",
+                status: "completed",
+                position: { top: "60%", left: "20%" },
+                description: "Menanam pohon di area perkotaan untuk meningkatkan kualitas udara dan mengurangi polusi.",
+                targets: [
+                    { icon: "🌱", text: "Tanam 5000 pohon", progress: "5000/5000" },
+                    { icon: "🏙️", text: "Cover 50 area kota", progress: "50/50" },
+                    { icon: "👨‍👩‍👧‍👦", text: "Libatkan 2000 keluarga", progress: "2000/2000" }
+                ],
+                reward: "1000 Eco Points",
+                participants: 2156
+            },
+            {
+                id: 4,
+                name: "Zero Waste Challenge",
+                subtitle: "Hidup Tanpa Sampah",
+                icon: "♻️",
+                status: "active",
+                position: { top: "30%", left: "50%" },
+                description: "Tantangan untuk mengurangi sampah hingga nol dengan menerapkan prinsip reduce, reuse, recycle.",
+                targets: [
+                    { icon: "🗑️", text: "Kurangi sampah 80%", progress: "65/80" },
+                    { icon: "🔄", text: "Daur ulang 1000 item", progress: "743/1000" },
+                    { icon: "📚", text: "Edukasi 500 orang", progress: "389/500" }
+                ],
+                reward: "600 Eco Points",
+                participants: 634
+            },
+            {
+                id: 5,
+                name: "Sustainable Transport",
+                subtitle: "Transportasi Ramah Lingkungan",
+                icon: "🚲",
+                status: "locked",
+                position: { top: "70%", left: "60%" },
+                description: "Promosikan penggunaan transportasi ramah lingkungan seperti sepeda, transportasi umum, dan kendaraan listrik.",
+                targets: [
+                    { icon: "🚲", text: "1000 km bersepeda", progress: "0/1000" },
+                    { icon: "🚌", text: "500 perjalanan transport umum", progress: "0/500" },
+                    { icon: "⚡", text: "100 charging station", progress: "0/100" }
+                ],
+                reward: "800 Eco Points",
+                participants: 0
+            },
+            {
+                id: 6,
+                name: "Organic Food Movement",
+                subtitle: "Makanan Organik untuk Semua",
+                icon: "🥬",
+                status: "locked",
+                position: { top: "50%", left: "80%" },
+                description: "Mendukung pertanian organik dan konsumsi makanan sehat yang ramah lingkungan.",
+                targets: [
+                    { icon: "🌾", text: "Support 100 petani organik", progress: "0/100" },
+                    { icon: "🥗", text: "1000 meal organik", progress: "0/1000" },
+                    { icon: "🏪", text: "50 toko organik", progress: "0/50" }
+                ],
+                reward: "700 Eco Points",
+                participants: 0
+            }
+        ];
+
+        let selectedMission = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            setupNavigation();
+            createStars();
+            createMissionPoints();
+            renderMissions();
+            updateStats();
+        });
+
+        // Create Stars
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 100;
+
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                
+                const size = Math.random() * 3 + 1;
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                const delay = Math.random() * 3;
+
+                star.style.cssText = `
+                    width: ${size}px;
+                    height: ${size}px;
+                    left: ${x}%;
+                    top: ${y}%;
+                    animation-delay: ${delay}s;
+                `;
+
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Create Mission Points
+        function createMissionPoints() {
+            const planetMap = document.getElementById('planet-map');
+
+            missionsData.forEach(mission => {
+                const point = document.createElement('div');
+                point.className = `mission-point ${mission.status}`;
+                point.style.cssText = `
+                    top: ${mission.position.top};
+                    left: ${mission.position.left};
+                `;
+                
+                point.innerHTML = mission.icon;
+                point.addEventListener('click', () => selectMission(mission));
+                
+                planetMap.appendChild(point);
+            });
+        }
+
+        // Select Mission
+        function selectMission(mission) {
+            if (mission.status === 'locked') {
+                showNotification('Misi ini masih terkunci! Selesaikan misi sebelumnya untuk membuka.', 'error');
+                return;
+            }
+
+            selectedMission = mission;
+            updateMissionInfo(mission);
+            
+            // Highlight selected mission in grid
+            document.querySelectorAll('.mission-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            const selectedCard = document.querySelector(`[data-mission-id="${mission.id}"]`);
+            if (selectedCard) {
+                selectedCard.classList.add('selected');
+                selectedCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        // Update Mission Info
+        function updateMissionInfo(mission) {
+            const missionInfo = document.getElementById('mission-info');
+            
+            const completedTargets = mission.targets.filter(target => {
+                const [current, total] = target.progress.split('/').map(Number);
+                return current >= total;
+            }).length;
+            
+            const progressPercent = (completedTargets / mission.targets.length) * 100;
+
+            missionInfo.innerHTML = `
+                <div class="mission-title">${mission.name}</div>
+                <div class="mission-description">${mission.description}</div>
+                <div class="mission-progress">
+                    <span class="progress-text">Progress</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${progressPercent}%"></div>
+                    </div>
+                    <span class="progress-text">${Math.round(progressPercent)}%</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: var(--spacing-md);">
+                    <span style="color: var(--primary-green); font-weight: 600;">
+                        👥 ${mission.participants.toLocaleString()} participants
+                    </span>
+                    <span style="color: var(--accent-yellow); font-weight: 600;">
+                        🏆 ${mission.reward}
+                    </span>
+                </div>
+            `;
+        }
+
+        // Render Missions
+        function renderMissions() {
+            const missionsGrid = document.getElementById('missions-grid');
+            
+            missionsGrid.innerHTML = '';
+
+            missionsData.forEach(mission => {
+                const missionCard = document.createElement('div');
+                missionCard.className = `mission-card ${mission.status}`;
+                missionCard.setAttribute('data-mission-id', mission.id);
+                
+                const statusBadge = {
+                    active: 'Aktif',
+                    completed: 'Selesai',
+                    locked: 'Terkunci'
+                };
+
+                const buttonText = {
+                    active: 'Gabung Misi',
+                    completed: 'Lihat Detail',
+                    locked: 'Terkunci'
+                };
+
+                missionCard.innerHTML = `
+                    <div class="mission-header">
+                        <div class="mission-badge">${statusBadge[mission.status]}</div>
+                        <div class="mission-icon">${mission.icon}</div>
+                        <div class="mission-name">${mission.name}</div>
+                        <div class="mission-subtitle">${mission.subtitle}</div>
+                    </div>
+                    <div class="mission-content">
+                        <div class="mission-desc">${mission.description}</div>
+                        <div class="mission-targets">
+                            <h4 style="color: var(--dark-green); margin-bottom: var(--spacing-md);">Target Misi:</h4>
+                            ${mission.targets.map(target => `
+                                <div class="target-item">
+                                    <div class="target-icon">${target.icon}</div>
+                                    <div class="target-text">${target.text}</div>
+                                    <div class="target-progress">${target.progress}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="mission-actions">
+                            <button class="join-btn" ${mission.status === 'locked' ? 'disabled' : ''} 
+                                    onclick="joinMission(${mission.id})">
+                                ${buttonText[mission.status]}
+                            </button>
+                            <div class="mission-reward">
+                                <i class="fas fa-trophy"></i>
+                                ${mission.reward}
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                missionCard.addEventListener('click', () => selectMission(mission));
+                missionsGrid.appendChild(missionCard);
+            });
+        }
+
+        // Join Mission
+        function joinMission(missionId) {
+            const mission = missionsData.find(m => m.id === missionId);
+            
+            if (mission.status === 'locked') {
+                showNotification('Misi ini masih terkunci!', 'error');
+                return;
+            }
+            
+            if (mission.status === 'completed') {
+                showNotification('Selamat! Misi ini sudah selesai. Lihat achievement kamu!', 'success');
+                return;
+            }
+
+            // Simulate joining mission
+            mission.participants += 1;
+            showNotification(`Berhasil bergabung dengan ${mission.name}! Selamat berjuang, Eco Warrior! 🌱`, 'success');
+            
+            // Update display
+            updateStats();
+            renderMissions();
+            if (selectedMission && selectedMission.id === missionId) {
+                updateMissionInfo(mission);
+            }
+        }
+
+        // Update Stats
+        function updateStats() {
+            const totalParticipants = missionsData.reduce((sum, mission) => sum + mission.participants, 0);
+            const completedMissions = missionsData.filter(m => m.status === 'completed').length;
+            
+            document.getElementById('participants-count').textContent = totalParticipants.toLocaleString();
+            document.getElementById('missions-completed').textContent = completedMissions;
+            
+            // Animate counter
+            animateCounter(document.getElementById('participants-count'), totalParticipants);
+        }
+
+        // Animate Counter
+        function animateCounter(element, target) {
+            let current = 0;
+            const increment = target / 50;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+                element.textContent = Math.floor(current).toLocaleString();
+            }, 30);
+        }
+
+        // Add CSS for selected mission card
+        const additionalStyles = `
+            .mission-card.selected {
+                border: 3px solid var(--primary-green);
+                transform: translateY(-5px);
+                box-shadow: var(--shadow-medium);
+            }
+        `;
+
+        const styleSheet = document.createElement('style');
+        styleSheet.textContent = additionalStyles;
+        document.head.appendChild(styleSheet);
+    </script>
+</body>
+</html>
